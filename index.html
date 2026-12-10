@@ -433,6 +433,17 @@ function doGet(e) {
   </div>
 
   <div class="field">
+    <label>Priority <span class="col-badge">Col B</span></label>
+    <select class="text-input select-input" id="priority">
+      <option value="">— select a priority —</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+    <div class="field-hint">Optional — matches the Priority dropdown in your sheet</div>
+  </div>
+
+  <div class="field">
     <label>Reports into / Hiring Manager <span class="col-badge">Col AA</span></label>
     <input class="text-input" type="text" id="hiringmanager"
       placeholder="e.g. Sarah Jones, VP Customer Success"
@@ -499,6 +510,7 @@ function doGet(e) {
   <input type="hidden" name="website"       id="f_website">
   <input type="hidden" name="linkedin"      id="f_linkedin">
   <input type="hidden" name="careers"       id="f_careers">
+  <input type="hidden" name="priority"      id="f_priority">
   <input type="hidden" name="cvtemplate"    id="f_cvtemplate">
   <input type="hidden" name="jobadvert"     id="f_jobadvert">
 </form>
@@ -600,8 +612,9 @@ function doGet(e) {
     const website       = document.getElementById('website').value.trim();
     const linkedin      = document.getElementById('linkedin').value.trim();
     const careers       = document.getElementById('careers').value.trim();
+    const priority      = document.getElementById('priority').value;
     const cvtemplate    = document.getElementById('cvtemplate').value;
-    const jobadvert     = document.getElementById('jobadvert').value.trim();
+    const jobadvert    = document.getElementById('jobadvert').value.trim();
 
     let valid = true;
     ['company'].forEach(id => {
@@ -620,6 +633,7 @@ function doGet(e) {
     document.getElementById('f_website').value       = website;
     document.getElementById('f_linkedin').value      = linkedin;
     document.getElementById('f_careers').value       = careers;
+    document.getElementById('f_priority').value      = priority;
     document.getElementById('f_cvtemplate').value    = cvtemplate;
     document.getElementById('f_jobadvert').value     = jobadvert;
     document.getElementById('nativeForm').action     = scriptUrl;
@@ -639,6 +653,7 @@ function doGet(e) {
     ['company','role','hiringmanager','website','linkedin','careers','jobadvert'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('status').value = '00 - Not started';
     document.getElementById('cvtemplate').value = '';
+    document.getElementById('priority').value = '';
     document.getElementById('company').focus();
   }
 
