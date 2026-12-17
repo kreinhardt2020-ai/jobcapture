@@ -499,7 +499,7 @@ function doGet(e) {
     <span class="spinner" id="spinner"></span>
     <span id="btnText">Add to Pipeline →</span>
   </button>
-  <div style="text-align:center; font-size:11px; opacity:0.5; margin-top:10px;">Form version 5 (GET) - 17 Dec 2026</div>
+  <div style="text-align:center; font-size:11px; opacity:0.5; margin-top:10px;">Form version 6 (image GET) - 17 Dec 2026</div>
 </div>
 
 <iframe id="submitFrame" name="submitFrame" style="display:none;"></iframe>
@@ -679,9 +679,27 @@ function doGet(e) {
       q.set('id', id);
       q.set('part', String(i));
       q.set('parts', String(chunks.length));
-      await fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + q.toString(),
-                  { method: 'GET', mode: 'no-cors' });
+      q.set('_', String(Date.now()) + '_' + i);
+      await sendOne(url + (url.indexOf('?') > -1 ? '&' : '?') + q.toString());
     }
+  }
+
+  // Loads the address the way a browser loads an image. The reply is not an image,
+  // so an "error" event simply means the reply came back; the script has run by then.
+  function sendOne(fullUrl) {
+    return new Promise(function (resolve, reject) {
+      const img = new Image();
+      let done = false;
+      const timer = setTimeout(function () {
+        if (!done) { done = true; reject(new Error('timeout')); }
+      }, 30000);
+      const finish = function () {
+        if (!done) { done = true; clearTimeout(timer); resolve(); }
+      };
+      img.onload = finish;
+      img.onerror = finish;
+      img.src = fullUrl;
+    });
   }
 
   function clearFields() {
