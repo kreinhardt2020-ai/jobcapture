@@ -499,7 +499,7 @@ function doGet(e) {
     <span class="spinner" id="spinner"></span>
     <span id="btnText">Add to Pipeline →</span>
   </button>
-  <div style="text-align:center; font-size:11px; opacity:0.5; margin-top:10px;">Form version 6 (image GET) - 17 Dec 2026</div>
+  <div style="text-align:center; font-size:11px; opacity:0.5; margin-top:10px;">Form version 7 (new tab) - 17 Dec 2026</div>
 </div>
 
 <iframe id="submitFrame" name="submitFrame" style="display:none;"></iframe>
@@ -642,23 +642,17 @@ function doGet(e) {
     pendingCompany = company;
     setLoading(true);
 
-    // Send with fetch (more reliable on iPhone than a hidden-iframe form POST).
-    // no-cors means the reply can't be read, but a network failure is still reported.
-    const cleanUrl = scriptUrl.trim();
+    // Open the script as a normal page in a new tab (a real page visit, the same as typing
+    // the address in the browser). The new tab shows the script's reply, e.g. {"success":true,"row":277},
+    // so you can see straight away whether the row was added.
+    const nf = document.getElementById('nativeForm');
+    nf.target = '_blank';
+    nf.action = scriptUrl.trim();
+    nf.submit();
 
-    sendToSheet(cleanUrl, {
-      company, role, status, hiringmanager, website, linkedin, careers,
-      priority, cvtemplate, jobadvert
-    })
-      .then(() => {
-        setLoading(false);
-        showToast('✓ Sent — check your sheet to confirm ' + company + ' was added', 'success');
-        clearFields();
-      })
-      .catch(err => {
-        setLoading(false);
-        showToast('✕ Could not reach the script — check the Apps Script URL and your connection', 'error');
-      });
+    setLoading(false);
+    showToast('Opened the result tab - it should say success. Close it to come back here.', 'success');
+    clearFields();
   }
 
   // Sends the job as GET requests (these reach the script reliably from iPhone).
