@@ -640,13 +640,25 @@ function doGet(e) {
 
     pendingCompany = company;
     setLoading(true);
-    document.getElementById('nativeForm').submit();
 
-    submitTimer = setTimeout(() => {
-      setLoading(false);
-      showToast('✓ Submitted — check your sheet to confirm ' + company + ' was added', 'success');
-      clearFields();
-    }, 7000);
+    // Send with fetch (more reliable on iPhone than a hidden-iframe form POST).
+    // no-cors means the reply can't be read, but a network failure is still reported.
+    const body = new URLSearchParams({
+      company, role, status, hiringmanager, website, linkedin, careers,
+      priority, cvtemplate, jobadvert
+    });
+    const cleanUrl = scriptUrl.trim();
+
+    fetch(cleanUrl, { method: 'POST', mode: 'no-cors', body: body })
+      .then(() => {
+        setLoading(false);
+        showToast('✓ Sent — check your sheet to confirm ' + company + ' was added', 'success');
+        clearFields();
+      })
+      .catch(err => {
+        setLoading(false);
+        showToast('✕ Could not reach the script — check the Apps Script URL and your connection', 'error');
+      });
   }
 
   function clearFields() {
