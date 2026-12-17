@@ -499,7 +499,7 @@ function doGet(e) {
     <span class="spinner" id="spinner"></span>
     <span id="btnText">Add to Pipeline →</span>
   </button>
-  <div style="text-align:center; font-size:11px; opacity:0.5; margin-top:10px;">Form version 4 (fetch) - 17 Dec 2026</div>
+  <div style="text-align:center; font-size:11px; opacity:0.5; margin-top:10px;">Form version 5 (GET) - 17 Dec 2026</div>
 </div>
 
 <iframe id="submitFrame" name="submitFrame" style="display:none;"></iframe>
@@ -644,13 +644,12 @@ function doGet(e) {
 
     // Send with fetch (more reliable on iPhone than a hidden-iframe form POST).
     // no-cors means the reply can't be read, but a network failure is still reported.
-    const body = new URLSearchParams({
-      company, role, status, hiringmanager, website, linkedin, careers,
-      priority, cvtemplate, jobadvert
-    });
     const cleanUrl = scriptUrl.trim();
 
-    fetch(cleanUrl, { method: 'POST', mode: 'no-cors', body: body })
+    sendToSheet(cleanUrl, {
+      company, role, status, hiringmanager, website, linkedin, careers,
+      priority, cvtemplate, jobadvert
+    })
       .then(() => {
         setLoading(false);
         showToast('✓ Sent — check your sheet to confirm ' + company + ' was added', 'success');
@@ -660,6 +659,29 @@ function doGet(e) {
         setLoading(false);
         showToast('✕ Could not reach the script — check the Apps Script URL and your connection', 'error');
       });
+  }
+
+  // Sends the job as GET requests (these reach the script reliably from iPhone).
+  // The job advert text is sent in pieces so the web address never gets too long;
+  // the script joins the pieces back together in the same row.
+  async function sendToSheet(url, fields) {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const CHUNK = 1200;
+    const ad = fields.jobadvert || '';
+    const chunks = [];
+    for (let i = 0; i < ad.length; i += CHUNK) chunks.push(ad.slice(i, i + CHUNK));
+    if (!chunks.length) chunks.push('');
+
+    for (let i = 0; i < chunks.length; i++) {
+      const q = new URLSearchParams(
+        i === 0 ? Object.assign({}, fields, { jobadvert: chunks[0] }) : { jobadvert: chunks[i] }
+      );
+      q.set('id', id);
+      q.set('part', String(i));
+      q.set('parts', String(chunks.length));
+      await fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + q.toString(),
+                  { method: 'GET', mode: 'no-cors' });
+    }
   }
 
   function clearFields() {
